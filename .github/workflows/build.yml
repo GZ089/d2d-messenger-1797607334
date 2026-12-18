@@ -1,30 +1,66 @@
 name: Build APK
+
 on:
-  push: { branches: [ main, master ] }
+  push:
+    branches:
+      - main
+      - master
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-24.04
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '20' }
-      - uses: actions/setup-java@v4
-        with: { distribution: 'temurin', java-version: '17' }
-      - uses: android-actions/setup-android@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
-      - name: Install JS deps
+
+      - name: Setup Gradle 8.5
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+
+      - name: Install JS dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
-      - name: Verify RN gradle plugin present
-        run: ls -la node_modules/@react-native/gradle-plugin/ || echo "PLUGIN MISSING"
-      - name: Gradle wrapper + build
+
+      - name: Verify environment
+        run: |
+          node --version
+          java -version
+          gradle --version
+          test -f node_modules/@react-native/gradle-plugin/package.json
+          echo "React Native Gradle plugin found"
+
+      - name: Build APK
         working-directory: android
         run: |
-          gradle wrapper --gradle-version 8.5
-          chmod +x ./gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
-      - uses: actions/upload-artifact@v4
+          gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Verify APK
+        run: |
+          test -f android/app/build/outputs/apk/debug/app-debug.apk
+          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: d2d-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
