@@ -1,0 +1,23 @@
+{
+  "name": "d2d-messenger",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "android": "react-native run-android",
+    "start": "react-native start",
+    "test": "node tests/packet.test.js && node tests/reliability.test.js && node tests/crypto_roundtrip.test.js",
+    "rendezvous": "node rendezvous-server/server.js"
+  },
+  "dependencies": {
+    "react": "18.2.0",
+    "react-native": "0.73.6"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "typescript": "5.3.3",
+    "@babel/core": "^7.23.0",
+    "@babel/preset-env": "^7.23.0",
+    "@babel/runtime": "^7.23.0",
+    "metro-react-native-babel-preset": "0.77.0"
+  }
+}

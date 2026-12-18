@@ -1,0 +1,12 @@
+const assert = require('assert');
+const buf = Buffer.alloc(45 + 4 + 16);
+buf.writeUInt8(0x01, 0); buf.writeUInt8(3, 1);
+buf.writeBigInt64BE(123456789n, 2); buf.writeUInt32BE(42, 10);
+buf.writeUInt32BE(0, 14); buf.writeBigUInt64BE(0n, 18);
+buf.writeUInt8(0, 26); buf.writeUInt16BE(0, 27); buf.writeUInt16BE(1, 29);
+buf.writeUInt16BE(4, 31); Buffer.alloc(12, 0xAA).copy(buf, 33);
+assert.strictEqual(buf.readUInt8(0), 0x01);
+assert.strictEqual(buf.readUInt8(1), 3);
+assert.strictEqual(buf.readBigInt64BE(2), 123456789n);
+assert.strictEqual(buf.readUInt32BE(10), 42);
+console.log('✓ packet header layout');

@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "esnext", "module": "commonjs",
+    "lib": ["es2020"], "jsx": "react-native",
+    "strict": true, "noImplicitAny": true,
+    "esModuleInterop": true, "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "moduleResolution": "node",
+    "baseUrl": ".", "paths": { "@/*": ["src/*"] }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "android", "rendezvous-server"]
+}

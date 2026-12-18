@@ -1,0 +1,28 @@
+name: Build APK
+on:
+  push: { branches: [ main, master ] }
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/setup-java@v4
+        with: { distribution: 'temurin', java-version: '17' }
+      - uses: android-actions/setup-android@v3
+      - name: Install JS deps
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+      - name: Install RN CLI platform
+        run: npm install --save-dev @react-native-community/cli @react-native-community/cli-platform-android
+      - name: Gradle wrapper + build
+        working-directory: android
+        run: |
+          gradle wrapper --gradle-version 8.5
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d2d-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
