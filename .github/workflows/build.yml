@@ -15,18 +15,15 @@ jobs:
         with:
           packages: platform-tools
       - name: Install JS deps
-        run: |
-          npm install --no-audit --no-fund --legacy-peer-deps
-          npm install --save-dev @react-native-community/cli @react-native-community/cli-platform-android
-          echo "--- verifying native_modules.gradle exists ---"
-          ls -la node_modules/@react-native-community/cli-platform-android/native_modules.gradle || \
-            echo "WARNING: native_modules.gradle missing (settings.gradle does not use it, so OK)"
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+      - name: Verify RN gradle plugin present
+        run: ls -la node_modules/@react-native/gradle-plugin/ || echo "PLUGIN MISSING"
       - name: Gradle wrapper + build
         working-directory: android
         run: |
           gradle wrapper --gradle-version 8.5
           chmod +x ./gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: d2d-apk
